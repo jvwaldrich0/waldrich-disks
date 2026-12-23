@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+find_package(Qt6 6.8 REQUIRED COMPONENTS Gui Quick LinguistTools)
+find_package(KF6WindowSystem REQUIRED)
+qt_standard_project_setup(REQUIRES 6.8 I18N_TRANSLATED_LANGUAGES pt es)
+
+file(GLOB QML_FILES RELATIVE ${CMAKE_SOURCE_DIR} CONFIGURE_DEPENDS qml/*.qml)
+qt_add_executable(vitro-disks src/main.cpp)
+set_source_files_properties(qml/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+set_source_files_properties(qml/Disks.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+qt_add_qml_module(vitro-disks URI VitroDisks SOURCES src/frame.h src/frame.cpp src/link.h src/link.cpp QML_FILES ${QML_FILES})
+target_include_directories(vitro-disks PRIVATE src)
+target_compile_definitions(vitro-disks PRIVATE QT_NO_CAST_FROM_ASCII QT_NO_KEYWORDS ENGINE_DIR="${ENGINE_DIR}")
+target_compile_options(vitro-disks PRIVATE -Wall -Wextra)
+target_link_libraries(vitro-disks PRIVATE Qt6::Quick KF6::WindowSystem)
+qt_add_resources(vitro-disks "names" PREFIX "/" BASE i18n FILES i18n/names.txt)
+qt_add_resources(vitro-disks "icon" PREFIX "/" BASE data FILES data/icon.svg)
+qt_add_translations(vitro-disks TS_FILES i18n/vitro-disks_pt.ts i18n/vitro-disks_es.ts RESOURCE_PREFIX /i18n)
+
+# The name of the app in the language of whoever opens the menu.
+file(STRINGS i18n/names.txt lines ENCODING UTF-8)
+list(TRANSFORM lines REPLACE "^([^=]+)=(.*)$" "Name[\\1]=\\2")
+list(JOIN lines "\n" NAMES)
+configure_file(data/vitro-disks.desktop.in ${APP_ID}.desktop @ONLY)
+install(TARGETS vitro-disks)
+install(FILES ${CMAKE_BINARY_DIR}/${APP_ID}.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+install(FILES data/icon.svg DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps RENAME ${APP_ID}.svg)

@@ -1,0 +1,144 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Starts the engine as root (the interface calls this by pkexec). Adapted from the script of GParted,
+# (C) Curtis Gedak: while it runs, nothing is mounted or assembled by itself, since that can damage a
+# file system that is being changed.
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+export PATH
+umask 022
+
+# With the interface gone, an operation on the disk goes on until the end, and what is below still runs
+trap '' INT HUP PIPE
+trap : TERM
+
+for other in gpartedbin vitro-disks-engine-bin; do
+	if pidof "$other" 1> /dev/null; then
+		echo "$other is already running, and only one program at a time may change partitions." 1>&2
+		exit 3
+	fi
+done
+
+#
+#  Search PATH to determine if systemctl program can be found
+#  and if appropriate daemon is running.
+#
+HAVE_SYSTEMCTL=no
+for k in '' `echo "$PATH" | sed 's,:, ,g'`; do
+	if test -x "$k/systemctl"; then
+		if pidof systemd 1> /dev/null; then
+			HAVE_SYSTEMCTL=yes
+			break
+		fi
+	fi
+done
+
+#
+#  Check if udisks2-inhibit exists in a known location
+#  and if appropriate daemon is running.
+#
+HAVE_UDISKS2_INHIBIT=no
+for k in /usr/libexec/udisks2/udisks2-inhibit \
+         /usr/lib/udisks2/udisks2-inhibit; do
+	if test -x $k; then
+		if pidof udisksd 1> /dev/null; then
+			HAVE_UDISKS2_INHIBIT=yes
+			UDISKS2_INHIBIT_BIN=$k
+			break
+		fi
+	fi
+done
+
+#
+#  Use systemctl to prevent automount by masking currently unmasked mount points
+#
+MOUNTLIST=''
+if test "x$HAVE_SYSTEMCTL" = "xyes"; then
+	MOUNTLIST=`systemctl show --all --property=Where,What,Id,LoadState '*.mount' | \
+	awk '
+	function clear_properties() {
+		where = ""; what = ""; id = ""; loadstate = ""
+	}
+	function process_unit() {
+		if (substr(what,1,5) == "/dev/"     &&
+		    loadstate        != "masked"    &&
+		    what             != "/dev/fuse" &&
+		    where            != "/"         &&
+		    ! (substr(what,1,9) == "/dev/loop" && substr(where,1,6) == "/snap/"))
+		{
+			print id
+		}
+		clear_properties()
+	}
+	/^Where=/     { where     = substr($0,7) }
+	/^What=/      { what      = substr($0,6) }
+	/^Id=/        { id        = substr($0,4) }
+	/^LoadState=/ { loadstate = substr($0,11) }
+	/^$/          { process_unit() }
+	END           { process_unit() }
+	'`
+	if test "x$MOUNTLIST" != "x"; then
+		systemctl --runtime mask --quiet -- $MOUNTLIST
+	fi
+fi
+
+#
+# Create temporary blank overrides for all udev rules which automatically
+# start Linux Software RAID array members, LVM Volume Groups and Bcache devices.
+#
+# Udev stores volatile / temporary runtime rules in directory /run/udev/rules.d.
+# Volatile / temporary rules are used to override system default rules from
+# /lib/udev/rules.d and/or /usr/lib/udev/rules.d (depending on udev
+# configuration).  (Permanent local administrative rules in directory
+# /etc/udev/rules.d override all others).  See udev(7) manual page for details.
+#
+# Default udev rules containing mdadm to incrementally start array members are
+# found in 64-md-raid.rules and/or 65-md-incremental.rules, depending on the
+# distribution and age.  The rules may be commented out or not exist at all.
+#
+UDEV_TEMP_RULES=''  # List of temporary override rules files.
+if test -d /run/udev; then
+	test ! -d /run/udev/rules.d && mkdir /run/udev/rules.d
+	UDEV_TEMP_RULES=`for udev_default_rules_dir in /lib/udev/rules.d /usr/lib/udev/rules.d
+	do
+		test -d $udev_default_rules_dir || continue
+		grep -E -l '^[^#].*mdadm (-I|--incremental)' $udev_default_rules_dir/*.rules 2> /dev/null
+		grep -E -l 'lvm vgchange -a' $udev_default_rules_dir/*lvm*.rules 2> /dev/null
+		ls $udev_default_rules_dir/*bcache*.rules 2> /dev/null
+	done | sed 's,.*/lib/udev,/run/udev,g' | sort -u`
+fi
+for rule in $UDEV_TEMP_RULES; do
+	touch "$rule"
+done
+
+#
+#  udisks doesn't mount anything while its inhibitor runs
+#
+if test "x$HAVE_UDISKS2_INHIBIT" = "xyes"; then
+	"$UDISKS2_INHIBIT_BIN" "@ENGINE_DIR@/vitro-disks-engine-bin" "$@"
+else
+	"@ENGINE_DIR@/vitro-disks-engine-bin" "$@"
+fi
+status=$?
+
+#
+# Clear any temporary override udev rules used to stop udev automatically
+# starting Linux Software RAID array members, LVM Volume Groups and Bcache
+# devices.
+#
+for rule in $UDEV_TEMP_RULES; do
+	rm -f "$rule"
+done
+
+#
+#  Use systemctl to unmask those mount points masked above
+#
+if test "x$HAVE_SYSTEMCTL" = "xyes" && test "x$MOUNTLIST" != "x"; then
+	systemctl --runtime unmask --quiet -- $MOUNTLIST 2> /dev/null || \
+	{
+		cd /run/systemd/system  &&
+		rm -f -- $MOUNTLIST     &&
+		systemctl daemon-reload
+	}
+fi
+
+exit $status
