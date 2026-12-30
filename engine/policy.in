@@ -2,8 +2,8 @@
 <!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
  "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
 <policyconfig>
-    <vendor>Vitro</vendor>
-    <vendor_url>https://github.com/jvwaldrich0/vitro</vendor_url>
+    <vendor>Waldrich</vendor>
+    <vendor_url>https://github.com/jvwaldrich0/waldrich-disks</vendor_url>
     <icon_name>@APP_ID@</icon_name>
     <action id="@APP_ID@.engine">
         <description>Manage disks and partitions</description>
@@ -17,6 +17,6 @@
             <allow_inactive>auth_admin</allow_inactive>
             <allow_active>auth_admin</allow_active>
         </defaults>
-        <annotate key="org.freedesktop.policykit.exec.path">@ENGINE_DIR@/vitro-disks-engine</annotate>
+        <annotate key="org.freedesktop.policykit.exec.path">@ENGINE_DIR@/waldrich-disks-engine</annotate>
     </action>
 </policyconfig>

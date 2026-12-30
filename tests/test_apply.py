@@ -76,12 +76,12 @@ class FileSystems(Machine):
         self.table(disk)
         first = "1" if disk[-1] not in "0123456789" else "p1"
         path = disk + first
-        e.create(disk, e.partition(disk, "unallocated"), fs, size, before=300, label="Vitro" if can["label"] else "", name="Test")
+        e.create(disk, e.partition(disk, "unallocated"), fs, size, before=300, label="Waldrich" if can["label"] else "", name="Test")
         self.apply()
         part = e.partition(disk, path)
         self.assertEqual((part["fs"], part["size"], part["start"], part["name"]), (fs, size * MIB, 300 * 2048, "Test"))
         if can["label"]:
-            self.assertEqual(part["label"].upper(), "VITRO")
+            self.assertEqual(part["label"].upper(), "WALDRICH")
         sums = self.fill(path, options)
         e.do("refresh")
         used = e.partition(disk, path)["used"]
@@ -254,7 +254,7 @@ class Failures(Machine):
         # So slow that there is time to do something
         name = os.path.basename(disk)
         sh(f"mkdir -p /sys/fs/cgroup; mount -t cgroup2 c /sys/fs/cgroup 2>/dev/null; echo +io > /sys/fs/cgroup/cgroup.subtree_control; mkdir -p /sys/fs/cgroup/slow; "
-           f"echo \"$(cat /sys/block/{name}/dev) rbps=20000000\" > /sys/fs/cgroup/slow/io.max; echo $(pidof vitro-disks-engine-bin) > /sys/fs/cgroup/slow/cgroup.procs")
+           f"echo \"$(cat /sys/block/{name}/dev) rbps=20000000\" > /sys/fs/cgroup/slow/io.max; echo $(pidof waldrich-disks-engine-bin) > /sys/fs/cgroup/slow/cgroup.procs")
         return sums
 
     def under_way(self, least=0.05):
@@ -313,9 +313,9 @@ class Failures(Machine):
         e.send("apply")
         self.under_way()
         stop(e)
-        self.assertTrue(sh("pidof vitro-disks-engine-bin"))
+        self.assertTrue(sh("pidof waldrich-disks-engine-bin"))
         end = time.monotonic() + 40
-        while sh("pidof vitro-disks-engine-bin", check=False):
+        while sh("pidof waldrich-disks-engine-bin", check=False):
             self.assertLess(time.monotonic(), end)
             time.sleep(0.5)
         self.assertEqual(sh("cat /sys/block/sda/sda1/start"), str(2048 + 1000 * 2048))
@@ -329,7 +329,7 @@ class Failures(Machine):
         self.alone(stop)
 
     def test_the_work_ends_at_shutdown(self):
-        self.alone(lambda e: sh("kill -TERM $(pidof vitro-disks-engine-bin)"))
+        self.alone(lambda e: sh("kill -TERM $(pidof waldrich-disks-engine-bin)"))
 
 
 class Containers(Machine):

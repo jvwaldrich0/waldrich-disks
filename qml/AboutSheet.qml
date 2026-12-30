@@ -4,7 +4,7 @@ import QtQuick
 Sheet {
     id: sheet
     required property Link link
-    title: "Vitro Disks " + Qt.application.version
+    title: "Disks " + Qt.application.version
     subtitle: Qt.application.displayName
     light: true
     onAccepted: dismiss()

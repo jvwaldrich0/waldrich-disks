@@ -313,7 +313,7 @@ Window {
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.Wrap
             text: ({ [Link.Waiting]: link.hello.event ? link.busyText : qsTr("Only the administrator can read and change disks."),
-                [Link.Missing]: qsTr("Run install.sh of Vitro Disks. It should be in %1.").arg(link.failure),
+                [Link.Missing]: qsTr("Run install.sh of Disks. It should be in %1.").arg(link.failure),
                 [Link.Refused]: qsTr("Disks can't be read without the password of the administrator."),
                 [Link.Gone]: link.failure })[link.state] ?? ""
             textFormat: Text.PlainText

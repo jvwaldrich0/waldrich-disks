@@ -2,7 +2,7 @@
 
 <img src="data/icon.svg" alt="" width="96">
 
-# Vitro Disks
+# Waldrich Disks
 
 **A partition manager of dark and light glass for KDE Plasma 6, with the engine of GParted.**
 
@@ -17,7 +17,7 @@
 
 </div>
 
-Made to sit next to [Vitro](https://github.com/jvwaldrich0/vitro) and [Vitro Calculator](https://github.com/jvwaldrich0/vitro-calculator). It works with any Plasma theme, and follows your colors and accent.
+Made to sit next to [Vitro](https://github.com/jvwaldrich0/vitro) and [Waldrich Calculator](https://github.com/jvwaldrich0/waldrich-calculator). It works with any Plasma theme, and follows your colors and accent.
 
 - **Everything GParted does**: create, resize, move, copy, paste, format, check and delete partitions; labels, names, UUIDs and flags; new partition tables; mount and unmount, swap, LUKS and LVM.
 - **Nothing happens until you apply**: the operations wait in a list, and the disk is shown as it will be. As in GParted, flags, new partition tables, mounting and opening encryption are the exceptions.
@@ -33,8 +33,8 @@ You need Qt 6.8 or later, KWindowSystem 6, glibmm 2.4, libparted, polkit 126 or 
 
 ```sh
 sudo pacman -S --needed base-devel git cmake gettext qt6-declarative qt6-tools kwindowsystem glibmm parted polkit
-git clone https://github.com/jvwaldrich0/vitro-disks
-cd vitro-disks
+git clone https://github.com/jvwaldrich0/waldrich-disks
+cd waldrich-disks
 ./install.sh
 ```
 

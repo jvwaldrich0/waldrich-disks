@@ -1,15 +1,15 @@
 [Desktop Entry]
 Type=Application
-Name=Partition Manager
+Name=Disks
 @NAMES@
-GenericName=Vitro Disks
+GenericName=Disks
 Comment=Create, resize, move, copy, check and erase partitions
 Comment[es]=Crea, redimensiona, mueve, copia, comprueba y borra particiones
 Comment[pt]=Crie, redimensione, mova, copie, verifique e apague partições
-Exec=@CMAKE_INSTALL_FULL_BINDIR@/vitro-disks
+Exec=@CMAKE_INSTALL_FULL_BINDIR@/waldrich-disks
 Icon=@APP_ID@
 Terminal=false
 StartupNotify=true
-StartupWMClass=vitro-disks
+StartupWMClass=waldrich-disks
 Categories=Qt;KDE;System;Filesystem;
-Keywords=partition;disk;drive;format;resize;gparted;vitro;usb;ext4;btrfs;ntfs;partição;partições;disco;formatar;redimensionar;partición;formatear;
+Keywords=partition;disk;drive;format;resize;gparted;waldrich;usb;ext4;btrfs;ntfs;partição;partições;disco;formatar;redimensionar;partición;formatear;

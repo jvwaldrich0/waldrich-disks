@@ -11,7 +11,7 @@ static QString applicationName()
 {
     QFile file(QStringLiteral(":/names.txt"));
     if (!file.open(QIODevice::ReadOnly))
-        return QStringLiteral("Partition Manager");
+        return QStringLiteral("Disks");
     QHash<QString, QString> names;
     while (!file.atEnd()) {
         const QString line = QString::fromUtf8(file.readLine()).trimmed();
@@ -24,24 +24,24 @@ static QString applicationName()
             if (names.contains(language))
                 return names.value(language);
     }
-    return QStringLiteral("Partition Manager");
+    return QStringLiteral("Disks");
 }
 
 int main(int argc, char *argv[])
 {
     QGuiApplication app(argc, argv);
-    app.setApplicationName(QStringLiteral("vitro-disks"));
+    app.setApplicationName(QStringLiteral("waldrich-disks"));
     app.setApplicationVersion(QStringLiteral(APP_VERSION));
     app.setDesktopFileName(QStringLiteral(APP_ID));
     app.setApplicationDisplayName(applicationName());
     app.setWindowIcon(QIcon::fromTheme(QStringLiteral(APP_ID), QIcon(QStringLiteral(":/icon.svg"))));
 
     QTranslator translator;
-    if (translator.load(QLocale(), QStringLiteral("vitro-disks"), QStringLiteral("_"), QStringLiteral(":/i18n")))
+    if (translator.load(QLocale(), QStringLiteral("waldrich-disks"), QStringLiteral("_"), QStringLiteral(":/i18n")))
         app.installTranslator(&translator);
 
     QQmlApplicationEngine engine;
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app, [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);
-    engine.loadFromModule("VitroDisks", "Main");
+    engine.loadFromModule("WaldrichDisks", "Main");
     return app.exec();
 }

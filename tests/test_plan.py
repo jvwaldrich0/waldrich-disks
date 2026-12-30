@@ -8,7 +8,7 @@ import unittest
 
 from engine import Engine
 
-ENGINE = os.environ.get("ENGINE", "build/engine/vitro-disks-engine-bin")
+ENGINE = os.environ.get("ENGINE", "build/engine/waldrich-disks-engine-bin")
 MIB = 1048576
 
 
