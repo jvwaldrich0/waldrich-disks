@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 
-// What can be done with the chosen partition, in a black pill as a small Dynamic Island.
+// What can be done with the chosen partition, in a black pill as a small Waldrich Island.
 Rectangle {
     id: pill
     required property var app
