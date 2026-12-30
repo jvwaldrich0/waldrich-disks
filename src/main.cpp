@@ -11,7 +11,7 @@ static QString applicationName()
 {
     QFile file(QStringLiteral(":/names.txt"));
     if (!file.open(QIODevice::ReadOnly))
-        return QStringLiteral("Partition Manager");
+        return QStringLiteral("Disks");
     QHash<QString, QString> names;
     while (!file.atEnd()) {
         const QString line = QString::fromUtf8(file.readLine()).trimmed();
@@ -24,7 +24,7 @@ static QString applicationName()
             if (names.contains(language))
                 return names.value(language);
     }
-    return QStringLiteral("Partition Manager");
+    return QStringLiteral("Disks");
 }
 
 int main(int argc, char *argv[])

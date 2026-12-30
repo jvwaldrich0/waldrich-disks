@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=Partition Manager
+Name=Disks
 @NAMES@
 GenericName=Disks
 Comment=Create, resize, move, copy, check and erase partitions
