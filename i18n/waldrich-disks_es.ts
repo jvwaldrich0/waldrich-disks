@@ -630,8 +630,8 @@
     </message>
     <message>
         <location filename="../qml/Main.qml" line="316"/>
-        <source>Run install.sh of Vitro Disks. It should be in %1.</source>
-        <translation>Ejecuta el install.sh de Vitro Disks. Debería estar en %1.</translation>
+        <source>Run install.sh of Waldrich Disks. It should be in %1.</source>
+        <translation>Ejecuta el install.sh de Waldrich Disks. Debería estar en %1.</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="317"/>

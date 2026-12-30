@@ -1,20 +1,20 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Build Vitro Disks and install it in /usr/local, or remove it. Only the copy at the end uses sudo:
+# Build Waldrich Disks and install it in /usr/local, or remove it. Only the copy at the end uses sudo:
 # the engine runs as root, so nobody else may be able to write where it is.
 # usage: install.sh [--remove]
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd); build=${BUILD_DIR:-$here/build}
-prefix=/usr/local; id=io.github.jvwaldrich0.VitroDisks
+prefix=/usr/local; id=lu.waldrich.Disks
 
 refresh() { # the menu and the icons, where these tools exist
     kbuildsycoca6 > /dev/null 2>&1 || true
 }
 
 if [[ ${1:-} == --remove ]]; then
-    sudo rm -rf "$prefix/libexec/vitro-disks"
-    sudo rm -f "$prefix/bin/vitro-disks" "$prefix/share/applications/$id.desktop" "$prefix/share/icons/hicolor/scalable/apps/$id.svg" \
-        "$prefix/share/polkit-1/actions/$id.policy" "$prefix"/share/locale/*/LC_MESSAGES/vitro-disks-engine.mo
+    sudo rm -rf "$prefix/libexec/waldrich-disks"
+    sudo rm -f "$prefix/bin/waldrich-disks" "$prefix/share/applications/$id.desktop" "$prefix/share/icons/hicolor/scalable/apps/$id.svg" \
+        "$prefix/share/polkit-1/actions/$id.policy" "$prefix"/share/locale/*/LC_MESSAGES/waldrich-disks-engine.mo
     refresh
     echo "Removed."
     exit

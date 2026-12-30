@@ -11,7 +11,7 @@ umask 022
 trap '' INT HUP PIPE
 trap : TERM
 
-for other in gpartedbin vitro-disks-engine-bin; do
+for other in gpartedbin waldrich-disks-engine-bin; do
 	if pidof "$other" 1> /dev/null; then
 		echo "$other is already running, and only one program at a time may change partitions." 1>&2
 		exit 3
@@ -114,9 +114,9 @@ done
 #  udisks doesn't mount anything while its inhibitor runs
 #
 if test "x$HAVE_UDISKS2_INHIBIT" = "xyes"; then
-	"$UDISKS2_INHIBIT_BIN" "@ENGINE_DIR@/vitro-disks-engine-bin" "$@"
+	"$UDISKS2_INHIBIT_BIN" "@ENGINE_DIR@/waldrich-disks-engine-bin" "$@"
 else
-	"@ENGINE_DIR@/vitro-disks-engine-bin" "$@"
+	"@ENGINE_DIR@/waldrich-disks-engine-bin" "$@"
 fi
 status=$?
 

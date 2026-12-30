@@ -106,7 +106,7 @@ public:
     Inhibitor()
     {
         try {
-            Glib::spawn_async_with_pipes("", std::vector<std::string>{"systemd-inhibit", "--what=shutdown:sleep", "--who=Vitro Disks",
+            Glib::spawn_async_with_pipes("", std::vector<std::string>{"systemd-inhibit", "--what=shutdown:sleep", "--who=Waldrich Disks",
                                              std::string("--why=") + _("Applying pending operations"), "cat"},
                                          Glib::SPAWN_SEARCH_PATH | Glib::SPAWN_STDOUT_TO_DEV_NULL | Glib::SPAWN_STDERR_TO_DEV_NULL,
                                          sigc::slot<void>(), nullptr, &m_hold);

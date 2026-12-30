@@ -38,9 +38,9 @@ void Link::start()
     m_waiting.clear();
     m_process = new QProcess(this);
 
-    QStringList command = QProcess::splitCommand(qEnvironmentVariable("VITRO_DISKS_ENGINE"));
+    QStringList command = QProcess::splitCommand(qEnvironmentVariable("WALDRICH_DISKS_ENGINE"));
     if (command.isEmpty()) {
-        const QString engine = QStringLiteral(ENGINE_DIR "/vitro-disks-engine");
+        const QString engine = QStringLiteral(ENGINE_DIR "/waldrich-disks-engine");
         if (!QFileInfo(engine).isExecutable())
             return setState(Missing, engine);
         command = {QStringLiteral("pkexec"), engine};
@@ -183,7 +183,7 @@ QUrl Link::saveReport(const QString &html) const
     if (!folder.mkpath(QStringLiteral(".")))
         return {};
     const QString time = QDateTime::currentDateTime().toString(QStringLiteral("yyyy-MM-dd-HHmmss"));
-    const QString path = folder.filePath(QStringLiteral("vitro-disks-%1.html").arg(time));
+    const QString path = folder.filePath(QStringLiteral("waldrich-disks-%1.html").arg(time));
     QSaveFile file(path);
     if (!file.open(QIODevice::WriteOnly) || file.write(html.toUtf8()) < 0 || !file.commit())
         return {};

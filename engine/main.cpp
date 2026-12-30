@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The part of Vitro Disks that runs as root. It has no window: the interface talks to it by stdin and stdout.
+// The part of Waldrich Disks that runs as root. It has no window: the interface talks to it by stdin and stdout.
 #include "session.h"
 
 #include <clocale>
