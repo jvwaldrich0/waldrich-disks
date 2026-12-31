@@ -13,7 +13,7 @@ Sheet {
     property bool dirty: false
     property bool waiting: false
     glyph: "flag"
-    cardWidth: 480
+    cardWidth: Theme.px(480)
     title: qsTr("Flags of %1").arg(part ? Disks.title(part) : "")
     subtitle: qsTr("Written to the disk as soon as you change them")
     onAccepted: dismiss()
@@ -38,7 +38,7 @@ Sheet {
     }
     Flickable {
         width: parent.width
-        height: Math.min(contentHeight, 320)
+        height: Math.min(contentHeight, Theme.px(320))
         contentHeight: grid.height
         clip: true
         boundsBehavior: Flickable.StopAtBounds
@@ -53,7 +53,7 @@ Sheet {
                     id: item
                     required property var modelData
                     width: (grid.width - 4) / 2
-                    height: 34
+                    height: Theme.px(34)
                     radius: 10
                     color: area.containsMouse ? Theme.hover : "transparent"
                     Accessible.role: Accessible.CheckBox
@@ -63,15 +63,15 @@ Sheet {
                     Rectangle {
                         x: 10
                         anchors.verticalCenter: parent.verticalCenter
-                        width: 18
-                        height: 18
+                        width: Theme.px(18)
+                        height: width
                         radius: 6
                         color: item.modelData.on ? Theme.accent : "transparent"
                         border.width: item.modelData.on ? 0 : 1.5
                         border.color: Theme.faint
-                        Glyph { visible: item.modelData.on; anchors.centerIn: parent; name: "check"; size: 14; color: "#ffffff" }
+                        Glyph { visible: item.modelData.on; anchors.centerIn: parent; name: "check"; size: Theme.px(14); color: Theme.accentText }
                     }
-                    Text { x: 38; anchors.verticalCenter: parent.verticalCenter; text: item.modelData.name; textFormat: Text.PlainText; color: Theme.text; font.pixelSize: 13 }
+                    Text { x: 20 + Theme.px(18); anchors.verticalCenter: parent.verticalCenter; text: item.modelData.name; textFormat: Text.PlainText; color: Theme.text; font.pixelSize: Theme.px(13) }
                     MouseArea {
                         id: area
                         anchors.fill: parent
@@ -93,7 +93,7 @@ Sheet {
         text: sheet.warning
         textFormat: Text.PlainText
         color: Theme.warning
-        font.pixelSize: 12
+        font.pixelSize: Theme.px(12)
     }
     buttons: [ PillButton { text: qsTr("Close"); primary: true; onClicked: sheet.dismiss() } ]
 }

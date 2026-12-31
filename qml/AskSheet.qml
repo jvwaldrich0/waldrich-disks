@@ -37,7 +37,7 @@ Sheet {
     Flickable {
         visible: words.text !== ""
         width: parent.width
-        height: visible ? Math.min(words.implicitHeight, 260) : 0
+        height: visible ? Math.min(words.implicitHeight, Theme.px(260)) : 0
         contentHeight: words.implicitHeight
         clip: true
         boundsBehavior: Flickable.StopAtBounds
@@ -49,17 +49,17 @@ Sheet {
             text: Disks.plain(sheet.question.text)
             textFormat: Text.PlainText
             color: Theme.text
-            font.pixelSize: 13
+            font.pixelSize: Theme.px(13)
         }
     }
-    Log { visible: text !== ""; width: parent.width; height: visible ? Math.min(implicitHeight, 150) : 0; text: Disks.plain(sheet.question.log) }
+    Log { visible: text !== ""; width: parent.width; height: visible ? Math.min(implicitHeight, Theme.px(150)) : 0; text: Disks.plain(sheet.question.log) }
     Text {
         visible: text !== ""
         width: parent.width
         wrapMode: Text.Wrap
         text: Disks.plain(sheet.question.error)
         color: Theme.danger
-        font.pixelSize: 12
+        font.pixelSize: Theme.px(12)
     }
     TextBox { id: box; visible: sheet.secret; width: parent.width; secret: true; label: qsTr("Passphrase"); onAccepted: sheet.answer(text) }
 

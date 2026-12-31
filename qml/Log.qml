@@ -23,7 +23,7 @@ Rectangle {
             color: Theme.text
             selectionColor: Qt.alpha(Theme.accent, 0.5)
             font.family: "monospace"
-            font.pixelSize: 11
+            font.pixelSize: Theme.px(11)
         }
     }
 }

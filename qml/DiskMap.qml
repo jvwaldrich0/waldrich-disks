@@ -7,7 +7,7 @@ Item {
     id: map
     required property var app
     property var device
-    implicitHeight: 92
+    implicitHeight: Theme.px(92)
 
     // As wide as its part of the disk, but never too thin to be seen and clicked
     function widths(parts, room, least) {
@@ -81,7 +81,7 @@ Item {
             }
         }
         Column {
-            visible: !segment.holder && segment.width > 54 && segment.height > 40
+            visible: !segment.holder && segment.width > Theme.px(54) && segment.height > Theme.px(40)
             anchors { left: parent.left; right: parent.right; margins: 10; verticalCenter: parent.verticalCenter }
             spacing: 1
             Text {
@@ -90,7 +90,7 @@ Item {
                 text: segment.part.label || Disks.title(segment.part)
                 textFormat: Text.PlainText
                 color: segment.empty ? Theme.dim : Theme.text
-                font.pixelSize: 12
+                font.pixelSize: Theme.px(12)
                 font.weight: Font.DemiBold
             }
             Text {
@@ -99,7 +99,7 @@ Item {
                 text: (segment.empty ? "" : segment.part.fsText + " · ") + Disks.size(segment.part.size)
                 textFormat: Text.PlainText
                 color: segment.empty ? Theme.dim : Qt.alpha(Theme.text, 0.78)
-                font.pixelSize: 11
+                font.pixelSize: Theme.px(11)
             }
         }
         Rectangle {
@@ -123,7 +123,7 @@ Item {
             onDoubleClicked: mouse => { if (mouse.button === Qt.LeftButton) map.app.main() }
         }
         Tip {
-            shown: area.containsMouse && segment.width <= 90
+            shown: area.containsMouse && segment.width <= Theme.px(90)
             text: Disks.title(segment.part) + " · " + (segment.empty ? "" : segment.part.fsText + " · ") + Disks.size(segment.part.size)
         }
     }

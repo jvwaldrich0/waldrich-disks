@@ -29,7 +29,7 @@ Sheet {
         lineHeight: 1.15
         text: qsTr("A new partition table replaces the one that is there. It is written now, without waiting for Apply, and everything on this disk is lost.")
         color: Theme.text
-        font.pixelSize: 13
+        font.pixelSize: Theme.px(13)
     }
     SelectBox {
         width: parent.width

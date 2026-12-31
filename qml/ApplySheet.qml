@@ -19,7 +19,7 @@ Sheet {
     readonly property bool running: result === null
     property url saved
     dismissable: !running
-    cardWidth: details ? 720 : 520
+    cardWidth: Theme.px(details ? 720 : 520)
     glyph: running ? "schedule" : result.success ? "check-circle" : result.cancelled ? "cancel" : "error"
     tint: running ? Theme.accent : result.success ? (result.warnings ? Theme.warning : Theme.good) : result.cancelled ? Theme.warning : Theme.danger
     title: running ? (cancelling ? qsTr("Cancelling…") : qsTr("Applying…")) : result.success ? qsTr("All done") : result.cancelled ? qsTr("Cancelled") : qsTr("It stopped with an error")
@@ -103,12 +103,12 @@ Sheet {
 
     component Mark: Item {
         property int status
-        width: 16
-        height: 16
+        width: Theme.px(16)
+        height: width
         Glyph {
             visible: parent.status > 1
             anchors.centerIn: parent
-            size: 16
+            size: Theme.px(16)
             name: parent.status === 2 ? "check-circle" : parent.status === 3 ? "error" : parent.status === 5 ? "warning" : "info"
             color: parent.status === 2 ? Theme.good : parent.status === 3 ? Theme.danger : parent.status === 5 ? Theme.warning : Theme.dim
         }
@@ -119,7 +119,7 @@ Sheet {
         id: summary
         visible: !sheet.details
         width: parent.width
-        height: visible ? Math.min(contentHeight, 220) : 0
+        height: visible ? Math.min(contentHeight, Theme.px(220)) : 0
         clip: true
         spacing: 8
         boundsBehavior: Flickable.StopAtBounds
@@ -131,24 +131,24 @@ Sheet {
             required property int index
             required property string modelData
             width: summary.width
-            height: Math.max(18, name.implicitHeight)
+            height: Math.max(Theme.px(18), name.implicitHeight)
             Mark { status: sheet.marks[item.index] ?? 0 }
             Text {
                 id: name
-                x: 26
+                x: 10 + Theme.px(16)
                 width: parent.width - x
                 wrapMode: Text.Wrap
                 text: item.modelData
                 textFormat: Text.PlainText
                 color: (sheet.marks[item.index] ?? 0) === 0 ? Theme.dim : Theme.text
-                font.pixelSize: 13
+                font.pixelSize: Theme.px(13)
             }
         }
     }
     Rectangle { // each step, as GParted tells it
         visible: sheet.details
         width: parent.width
-        height: visible ? Math.min(340, sheet.height - 250) : 0
+        height: visible ? Math.min(Theme.px(340), Math.max(Theme.px(120), sheet.height - Theme.px(250))) : 0
         radius: 12
         color: Theme.dark ? Qt.rgba(0, 0, 0, 0.3) : Qt.rgba(0, 0, 0, 0.05)
         ListView {
@@ -169,12 +169,12 @@ Sheet {
                 required property string elapsed
                 required property int depth
                 width: tree.width
-                height: Math.max(16, text.implicitHeight)
+                height: Math.max(Theme.px(16), text.implicitHeight)
                 Mark { visible: node.status > 0; x: node.depth * 14; status: node.status }
                 TextEdit {
                     id: text
-                    x: node.depth * 14 + (node.status > 0 ? 22 : 0)
-                    width: parent.width - x - 60
+                    x: node.depth * 14 + (node.status > 0 ? 6 + Theme.px(16) : 0)
+                    width: parent.width - x - Theme.px(60)
                     readOnly: true
                     selectByMouse: true
                     wrapMode: Text.Wrap
@@ -183,10 +183,10 @@ Sheet {
                     color: node.output ? Theme.dim : Theme.text
                     selectionColor: Qt.alpha(Theme.accent, 0.5)
                     font.family: node.output ? "monospace" : Qt.application.font.family
-                    font.pixelSize: node.output ? 11 : 12
+                    font.pixelSize: Theme.px(node.output ? 11 : 12)
                     font.weight: node.depth === 0 ? Font.DemiBold : Font.Normal
                 }
-                Text { anchors.right: parent.right; text: node.elapsed; color: Theme.faint; font.pixelSize: 11 }
+                Text { anchors.right: parent.right; text: node.elapsed; color: Theme.faint; font.pixelSize: Theme.px(11) }
             }
         }
     }
@@ -200,7 +200,7 @@ Sheet {
             text: sheet.step
             textFormat: Text.PlainText
             color: Theme.dim
-            font.pixelSize: 12
+            font.pixelSize: Theme.px(12)
         }
         Rectangle {
             id: track
@@ -224,7 +224,7 @@ Sheet {
                 width: track.width * 0.28
                 color: Theme.accent
                 SequentialAnimation on x {
-                    running: sheet.running && sheet.fraction < 0 && sheet.open
+                    running: sheet.running && sheet.fraction < 0 && sheet.open && Theme.pace > 0
                     loops: Animation.Infinite
                     NumberAnimation { from: 0; to: track.width * 0.72; duration: 900; easing.type: Easing.InOutSine }
                     NumberAnimation { from: track.width * 0.72; to: 0; duration: 900; easing.type: Easing.InOutSine }
@@ -233,9 +233,9 @@ Sheet {
         }
         Item {
             width: parent.width
-            height: 16
-            Text { width: parent.width - 60; elide: Text.ElideRight; text: sheet.text; textFormat: Text.PlainText; color: Theme.dim; font.pixelSize: 11 }
-            Text { anchors.right: parent.right; visible: sheet.fraction >= 0; text: Math.round(Math.min(1, sheet.fraction) * 100) + "%"; color: Theme.text; font.pixelSize: 11 }
+            height: Theme.px(16)
+            Text { width: parent.width - Theme.px(60); elide: Text.ElideRight; text: sheet.text; textFormat: Text.PlainText; color: Theme.dim; font.pixelSize: Theme.px(11) }
+            Text { anchors.right: parent.right; visible: sheet.fraction >= 0; text: Math.round(Math.min(1, sheet.fraction) * 100) + "%"; color: Theme.text; font.pixelSize: Theme.px(11) }
         }
     }
     Text {
@@ -245,7 +245,7 @@ Sheet {
         text: qsTr("Saved in %1").arg(decodeURIComponent(sheet.saved.toString().replace("file://", "")))
         textFormat: Text.PlainText
         color: Theme.dim
-        font.pixelSize: 12
+        font.pixelSize: Theme.px(12)
     }
     buttons: [
         PillButton { text: sheet.details ? qsTr("Less") : qsTr("Details"); onClicked: sheet.details = !sheet.details },

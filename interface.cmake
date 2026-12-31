@@ -1,5 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 find_package(Qt6 6.8 REQUIRED COMPONENTS Gui Quick LinguistTools)
+find_package(Qt6 OPTIONAL_COMPONENTS Test)
+find_package(KF6Config REQUIRED)
 find_package(KF6WindowSystem REQUIRED)
 qt_standard_project_setup(REQUIRES 6.8 I18N_TRANSLATED_LANGUAGES pt es)
 
@@ -7,14 +9,22 @@ file(GLOB QML_FILES RELATIVE ${CMAKE_SOURCE_DIR} CONFIGURE_DEPENDS qml/*.qml)
 qt_add_executable(waldrich-disks src/main.cpp)
 set_source_files_properties(qml/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 set_source_files_properties(qml/Disks.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
-qt_add_qml_module(waldrich-disks URI WaldrichDisks SOURCES src/frame.h src/frame.cpp src/link.h src/link.cpp QML_FILES ${QML_FILES})
+qt_add_qml_module(waldrich-disks URI WaldrichDisks SOURCES src/desktop.h src/desktop.cpp src/frame.h src/frame.cpp src/link.h src/link.cpp QML_FILES ${QML_FILES})
 target_include_directories(waldrich-disks PRIVATE src)
 target_compile_definitions(waldrich-disks PRIVATE QT_NO_CAST_FROM_ASCII QT_NO_KEYWORDS ENGINE_DIR="${ENGINE_DIR}")
 target_compile_options(waldrich-disks PRIVATE -Wall -Wextra)
-target_link_libraries(waldrich-disks PRIVATE Qt6::Quick KF6::WindowSystem)
+target_link_libraries(waldrich-disks PRIVATE Qt6::Quick KF6::ConfigCore KF6::WindowSystem)
 qt_add_resources(waldrich-disks "names" PREFIX "/" BASE i18n FILES i18n/names.txt)
 qt_add_resources(waldrich-disks "icon" PREFIX "/" BASE data FILES data/icon.svg)
 qt_add_translations(waldrich-disks TS_FILES i18n/waldrich-disks_pt.ts i18n/waldrich-disks_es.ts RESOURCE_PREFIX /i18n)
+
+if(TARGET Qt6::Test)
+    qt_add_executable(tst_look EXCLUDE_FROM_ALL tests/tst_look.cpp src/desktop.h src/desktop.cpp)
+    target_include_directories(tst_look PRIVATE src)
+    target_compile_options(tst_look PRIVATE -Wall -Wextra)
+    target_link_libraries(tst_look PRIVATE Qt6::Gui Qt6::Qml Qt6::Test KF6::ConfigCore)
+    add_test(NAME look COMMAND dbus-run-session -- $<TARGET_FILE:tst_look>) # on a bus of its own, away from the desktop
+endif()
 
 # The name of the app in the language of whoever opens the menu.
 file(STRINGS i18n/names.txt lines ENCODING UTF-8)
