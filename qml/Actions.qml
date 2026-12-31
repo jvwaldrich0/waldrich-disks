@@ -6,17 +6,17 @@ Rectangle {
     id: pill
     required property var app
     readonly property var shown: app.actions.filter(a => a.pill)
-    readonly property int cell: 66
+    readonly property int cell: Math.min(Theme.px(66), (app.width - app.sideWidth - app.panelWidth - 48) / Math.max(1, shown.length))
     width: shown.length * cell + 12
-    height: 54
-    radius: 27
+    height: Theme.px(54)
+    radius: height / 2
     color: Theme.dark ? "#0b0b0d" : "#1d1d20"
     border.color: Qt.rgba(1, 1, 1, 0.1)
-    Behavior on width { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+    Behavior on width { NumberAnimation { duration: Theme.calm; easing.type: Easing.OutCubic } }
 
     Row {
         x: 6
-        y: 5
+        y: (pill.height - height) / 2
         Repeater {
             model: pill.shown
             Rectangle {
@@ -24,8 +24,8 @@ Rectangle {
                 required property var modelData
                 readonly property color ink: modelData.danger ? "#ff6961" : "#f5f5f7"
                 width: pill.cell
-                height: 44
-                radius: 22
+                height: Theme.px(44)
+                radius: height / 2
                 opacity: modelData.off ? 0.32 : 1
                 color: !modelData.off && area.containsMouse ? Qt.rgba(1, 1, 1, area.pressed ? 0.2 : 0.12) : "transparent"
                 Accessible.role: Accessible.Button
@@ -33,8 +33,8 @@ Rectangle {
                 Accessible.onPressAction: if (!modelData.off) modelData.run()
                 Glyph {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    y: 6
-                    size: 18
+                    y: Theme.px(6)
+                    size: Theme.px(18)
                     name: item.modelData.glyph
                     color: item.ink
                 }
@@ -42,10 +42,10 @@ Rectangle {
                     anchors.horizontalCenter: parent.horizontalCenter
                     width: Math.min(implicitWidth, parent.width - 4)
                     elide: Text.ElideRight
-                    y: 26
+                    y: Theme.px(26)
                     text: item.modelData.short ?? item.modelData.name
                     color: Qt.alpha(item.ink, 0.8)
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.px(10)
                 }
                 MouseArea {
                     id: area

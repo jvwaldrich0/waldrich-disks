@@ -6,8 +6,8 @@ Item {
     id: table
     required property var app
     readonly property var parts: Disks.flat(app.device)
-    readonly property bool wide: width > 560
-    readonly property bool flags: width > 660
+    readonly property bool wide: width > Theme.px(560)
+    readonly property bool flags: width > Theme.px(660)
     // where each column starts
     readonly property real atSystem: wide ? width * 0.29 : width * 0.36
     readonly property real atMount: wide ? width * 0.45 : -1
@@ -16,10 +16,10 @@ Item {
 
     component Head: Text {
         color: Theme.faint
-        font.pixelSize: 11
+        font.pixelSize: Theme.px(11)
         font.weight: Font.Medium
     }
-    Head { x: 34; text: qsTr("Partition") }
+    Head { x: 22 + Theme.px(12); text: qsTr("Partition") }
     Head { x: table.atSystem; width: (table.wide ? table.atMount : table.atSize) - x - 6; elide: Text.ElideRight; text: qsTr("System") }
     Head { visible: table.wide; x: table.atMount; text: qsTr("Mounted on") }
     Head { x: table.atSize; text: qsTr("Size and use") }
@@ -27,7 +27,7 @@ Item {
 
     ListView {
         id: list
-        anchors { fill: parent; topMargin: 20 }
+        anchors { fill: parent; topMargin: 6 + Theme.px(14) }
         clip: true
         spacing: 2
         boundsBehavior: Flickable.StopAtBounds
@@ -50,7 +50,7 @@ Item {
             readonly property bool on: table.app.partition !== null && Disks.same(table.app.partition.index, part.index)
             readonly property int indent: part.index.length > 1 ? 16 : 0
             width: list.width
-            height: 46
+            height: Theme.px(46)
             radius: 12
             color: on ? Qt.alpha(Theme.accent, Theme.dark ? 0.24 : 0.16) : area.containsMouse ? Theme.hover : Theme.row
             Accessible.role: Accessible.ListItem
@@ -61,31 +61,31 @@ Item {
             Rectangle {
                 x: 12 + item.indent
                 anchors.verticalCenter: parent.verticalCenter
-                width: 12
-                height: 12
+                width: Theme.px(12)
+                height: width
                 radius: 4.5
                 color: item.empty ? "transparent" : Disks.color(item.part.fs)
                 border.width: item.empty ? 1.2 : 0
                 border.color: Theme.faint
             }
             Column {
-                x: 34 + item.indent
+                x: 22 + Theme.px(12) + item.indent
                 anchors.verticalCenter: parent.verticalCenter
                 width: table.atSystem - x - 10
                 Row {
                     width: parent.width
                     spacing: 5
                     Text {
-                        width: Math.min(implicitWidth, parent.width - (item.part.encrypted ? 19 : 0) - (item.part.messages.length ? 19 : 0))
+                        width: Math.min(implicitWidth, parent.width - (item.part.encrypted ? 5 + Theme.px(14) : 0) - (item.part.messages.length ? 5 + Theme.px(14) : 0))
                         elide: Text.ElideMiddle
                         text: Disks.title(item.part)
                         textFormat: Text.PlainText
                         color: item.empty ? Theme.dim : Theme.text
-                        font.pixelSize: 13
+                        font.pixelSize: Theme.px(13)
                         font.weight: Font.Medium
                     }
-                    Glyph { visible: item.part.encrypted; anchors.verticalCenter: parent.verticalCenter; size: 13; name: item.part.open ? "lock-open" : "lock"; color: Theme.dim }
-                    Glyph { visible: item.part.messages.length > 0; anchors.verticalCenter: parent.verticalCenter; size: 14; name: "warning"; color: Theme.warning }
+                    Glyph { visible: item.part.encrypted; anchors.verticalCenter: parent.verticalCenter; size: Theme.px(13); name: item.part.open ? "lock-open" : "lock"; color: Theme.dim }
+                    Glyph { visible: item.part.messages.length > 0; anchors.verticalCenter: parent.verticalCenter; size: Theme.px(14); name: "warning"; color: Theme.warning }
                 }
                 Text {
                     visible: text !== ""
@@ -94,7 +94,7 @@ Item {
                     text: item.part.name
                     textFormat: Text.PlainText
                     color: Theme.dim
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.px(11)
                 }
             }
             Column {
@@ -107,7 +107,7 @@ Item {
                     text: item.empty ? "" : item.part.fsText
                     textFormat: Text.PlainText
                     color: Theme.text
-                    font.pixelSize: 13
+                    font.pixelSize: Theme.px(13)
                 }
                 Text {
                     visible: text !== ""
@@ -116,7 +116,7 @@ Item {
                     text: item.part.label
                     textFormat: Text.PlainText
                     color: Theme.dim
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.px(11)
                 }
             }
             Text {
@@ -128,7 +128,7 @@ Item {
                 text: item.part.group || item.part.mountpoints[0] || (item.part.busy && !item.empty && item.part.type !== "extended" ? qsTr("active") : "")
                 textFormat: Text.PlainText
                 color: item.part.busy ? Theme.text : Theme.dim
-                font.pixelSize: 12
+                font.pixelSize: Theme.px(12)
             }
             Column {
                 x: table.atSize
@@ -138,13 +138,13 @@ Item {
                 Item {
                     width: parent.width
                     height: size.implicitHeight
-                    Text { id: size; text: Disks.size(item.part.size); color: item.empty ? Theme.dim : Theme.text; font.pixelSize: 13 }
+                    Text { id: size; text: Disks.size(item.part.size); color: item.empty ? Theme.dim : Theme.text; font.pixelSize: Theme.px(13) }
                     Text {
-                        visible: item.measured && parent.width - size.width > 34
+                        visible: item.measured && parent.width - size.width > Theme.px(34)
                         anchors { right: parent.right; baseline: size.baseline }
                         text: Disks.percent(item.part.used, item.part.size)
                         color: Theme.dim
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.px(11)
                     }
                 }
                 Rectangle {
@@ -170,7 +170,7 @@ Item {
                 text: item.part.flags.join(", ")
                 textFormat: Text.PlainText
                 color: Theme.dim
-                font.pixelSize: 11
+                font.pixelSize: Theme.px(11)
             }
             MouseArea {
                 id: area

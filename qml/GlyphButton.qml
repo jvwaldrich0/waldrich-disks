@@ -9,8 +9,8 @@ Item {
     property bool spinning: false
     signal clicked
     opacity: enabled ? 1 : 0.35
-    implicitWidth: 28
-    implicitHeight: 28
+    implicitWidth: Theme.px(28)
+    implicitHeight: Theme.px(28)
     Accessible.role: Accessible.Button
     Accessible.name: label
     Accessible.onPressAction: clicked()
@@ -23,10 +23,10 @@ Item {
     Glyph {
         anchors.centerIn: parent
         name: button.glyph
-        size: 17
+        size: Theme.px(17)
         color: button.active ? Theme.accent : area.containsMouse ? Theme.text : Theme.dim
         RotationAnimation on rotation {
-            running: button.spinning
+            running: button.spinning && Theme.pace > 0
             loops: Animation.Infinite
             from: 0
             to: 360

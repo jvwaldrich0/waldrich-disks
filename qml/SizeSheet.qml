@@ -30,7 +30,7 @@ Sheet {
     property real after: 0
     readonly property real total: sizing?.total ?? 1
     readonly property bool changed: mode !== "resize" || (sizing && (before !== sizing.before.value || size !== sizing.size.value || after !== sizing.after.value))
-    cardWidth: 580
+    cardWidth: Theme.px(580)
     glyph: mode === "create" ? "add" : mode === "paste" ? "content-paste" : "fit-width"
     title: mode === "create" ? qsTr("New partition") : mode === "paste" ? qsTr("Paste %1").arg(Disks.short(link.copied)) : qsTr("Resize or move %1").arg(part ? Disks.title(part) : "")
     subtitle: app.device ? Disks.short(app.device.path) + " · " + (mode === "resize" ? Disks.plain(part?.fsText) : qsTr("%1 unallocated").arg(Disks.size(part?.size ?? 0))) : ""
@@ -124,7 +124,7 @@ Sheet {
     Item { // the bar
         id: bar
         width: parent.width
-        height: 78
+        height: Theme.px(78)
         readonly property real perMib: width / sheet.total
         Rectangle {
             anchors.fill: parent
@@ -156,7 +156,7 @@ Sheet {
                 visible: body.width > implicitWidth + 40
                 text: Disks.size(sheet.size * 1048576)
                 color: Theme.text
-                font.pixelSize: 15
+                font.pixelSize: Theme.px(15)
                 font.weight: Font.DemiBold
             }
             MouseArea {
@@ -176,7 +176,7 @@ Sheet {
                 height: parent.height
                 x: atStart ? 0 : parent.width - width
                 visible: !!sheet.sizing && !(atStart && sheet.sizing.fixedStart) && sheet.sizing.size.min < sheet.sizing.size.max
-                Rectangle { anchors.centerIn: parent; width: 4; height: 26; radius: 2; color: pull.containsMouse || pull.pressed ? "#ffffff" : Qt.rgba(1, 1, 1, 0.75) }
+                Rectangle { anchors.centerIn: parent; width: 4; height: Theme.px(26); radius: 2; color: pull.containsMouse || pull.pressed ? "#ffffff" : Qt.rgba(1, 1, 1, 0.75) }
                 MouseArea {
                     id: pull
                     anchors.fill: parent
@@ -205,7 +205,7 @@ Sheet {
             : qsTr("From %1 to %2").arg(Disks.size(sheet.sizing.size.min * 1048576)).arg(Disks.size(sheet.sizing.size.max * 1048576)))
             + (sheet.sizing.fixedStart && sheet.mode === "resize" ? " · " + qsTr("the start can't move") : "")
         color: Theme.dim
-        font.pixelSize: 11
+        font.pixelSize: Theme.px(11)
     }
 
     component MibBox: TextBox {
@@ -213,8 +213,8 @@ Sheet {
         property real value
         property bool typing: false
         signal chosen(real value)
-        width: (parent.width - 20) / 3
-        implicitHeight: 54
+        width: parent.width > Theme.px(440) ? (parent.width - 20) / 3 : parent.width
+        implicitHeight: Theme.px(54)
         numeric: true
         unit: "MiB"
         function show() { if (!input.activeFocus || !typing) text = String(value); }
@@ -233,7 +233,7 @@ Sheet {
         input.Keys.onDownPressed: { commit(); chosen(value - 1); }
         onAccepted: if (ok.enabled) sheet.save()
     }
-    Row {
+    Flow {
         width: parent.width
         spacing: 10
         MibBox { label: qsTr("Before"); value: sheet.before; enabled: !!sheet.sizing && !sheet.sizing.fixedStart; onChosen: v => sheet.setBefore(v) }
@@ -290,7 +290,7 @@ Sheet {
     }
     Row {
         spacing: 10
-        Text { anchors.verticalCenter: parent.verticalCenter; text: qsTr("Align to"); color: Theme.dim; font.pixelSize: 12 }
+        Text { anchors.verticalCenter: parent.verticalCenter; text: qsTr("Align to"); color: Theme.dim; font.pixelSize: Theme.px(12) }
         Chips {
             options: [{ value: "mebibyte", label: "MiB" }, { value: "cylinder", label: qsTr("Cylinder") }, { value: "none", label: qsTr("None") }]
             value: sheet.align

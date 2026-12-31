@@ -74,12 +74,12 @@ Item {
         text: panel.part ? Disks.title(panel.part) : panel.disk?.model ?? ""
         textFormat: Text.PlainText
         color: Theme.text
-        font.pixelSize: 15
+        font.pixelSize: Theme.px(15)
         font.weight: Font.DemiBold
     }
     Flickable {
         id: view
-        anchors { fill: parent; topMargin: 48; bottomMargin: 8 }
+        anchors { fill: parent; topMargin: 30 + Theme.px(18); bottomMargin: 8 }
         clip: true
         contentHeight: column.height + 12
         boundsBehavior: Flickable.StopAtBounds
@@ -110,7 +110,7 @@ Item {
                         textFormat: TextEdit.PlainText
                         color: Theme.text
                         selectionColor: Qt.alpha(Theme.accent, 0.5)
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.px(11)
                     }
                 }
             }
@@ -122,13 +122,13 @@ Item {
                     required property var modelData
                     readonly property bool long: (modelData.value ?? "").length > 17 || (modelData.value ?? "").includes("\n")
                     width: column.width
-                    height: modelData.head ? 18 + (index > 0 ? 8 : 0) : long ? value.y + value.implicitHeight : Math.max(name.implicitHeight, value.implicitHeight)
+                    height: modelData.head ? Theme.px(18) + (index > 0 ? 8 : 0) : long ? value.y + value.implicitHeight : Math.max(name.implicitHeight, value.implicitHeight)
                     Text {
                         visible: !!line.modelData.head
                         anchors.bottom: parent.bottom
                         text: line.modelData.head ?? ""
                         color: Theme.text
-                        font.pixelSize: 12
+                        font.pixelSize: Theme.px(12)
                         font.weight: Font.DemiBold
                     }
                     Text {
@@ -137,7 +137,7 @@ Item {
                         elide: Text.ElideRight
                         text: line.modelData.name ?? ""
                         color: Theme.dim
-                        font.pixelSize: 12
+                        font.pixelSize: Theme.px(12)
                     }
                     TextEdit { // to be copied
                         id: value
@@ -151,7 +151,7 @@ Item {
                         textFormat: TextEdit.PlainText
                         color: Theme.text
                         selectionColor: Qt.alpha(Theme.accent, 0.5)
-                        font.pixelSize: line.long ? 11 : 12
+                        font.pixelSize: Theme.px(line.long ? 11 : 12)
                     }
                 }
             }

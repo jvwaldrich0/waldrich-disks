@@ -29,10 +29,10 @@ Keep a copy of what matters before changing partitions.
 
 ## Install
 
-You need Qt 6.8 or later, KWindowSystem 6, glibmm 2.4, libparted, polkit 126 or later, CMake and a C++20 compiler. On Arch Linux:
+You need Qt 6.8 or later, KConfig 6, KWindowSystem 6, glibmm 2.4, libparted, polkit 126 or later, CMake and a C++20 compiler. On Arch Linux:
 
 ```sh
-sudo pacman -S --needed base-devel git cmake gettext qt6-declarative qt6-tools kwindowsystem glibmm parted polkit
+sudo pacman -S --needed base-devel git cmake gettext qt6-declarative qt6-tools kconfig kwindowsystem glibmm parted polkit
 git clone https://github.com/jvwaldrich0/waldrich-disks
 cd waldrich-disks
 ./install.sh

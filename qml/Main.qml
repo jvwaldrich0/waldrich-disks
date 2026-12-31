@@ -5,8 +5,8 @@ import QtQuick.Window
 Window {
     id: window
     readonly property bool filled: visibility === Window.Maximized || visibility === Window.FullScreen
-    readonly property int sideWidth: 214
-    readonly property int panelWidth: inspect && width >= 960 ? 252 : 0
+    readonly property int sideWidth: Math.min(Theme.px(214), width * 0.3)
+    readonly property int panelWidth: inspect && width >= Theme.px(960) ? Theme.px(252) : 0
     property bool inspect: true
     property bool leaving: false
 
@@ -22,8 +22,8 @@ Window {
     title: Qt.application.displayName
     width: 1120
     height: 700
-    minimumWidth: 780
-    minimumHeight: 520
+    minimumWidth: Math.max(780, Math.min(Theme.px(780), Screen.desktopAvailableWidth * 0.9))
+    minimumHeight: Math.max(520, Math.min(Theme.px(520), Screen.desktopAvailableHeight * 0.9))
     visible: true
 
     function choose(path) {
@@ -204,7 +204,7 @@ Window {
                 window.startSystemMove();
         }
         onDoubleClicked: mouse => {
-            if (mouse.y < 48)
+            if (mouse.y < 18 + Theme.px(30))
                 window.filled ? window.showNormal() : window.showMaximized();
         }
     }
@@ -231,7 +231,7 @@ Window {
                 text: window.device ? window.device.model || Disks.short(window.device.path) : qsTr("No disks found")
                 textFormat: Text.PlainText
                 color: Theme.text
-                font.pixelSize: 19
+                font.pixelSize: Theme.px(19)
                 font.weight: Font.DemiBold
             }
             Text {
@@ -240,7 +240,7 @@ Window {
                 text: window.device ? [window.device.path, Disks.size(window.device.size), Disks.table(window.device.table), window.device.readonly ? qsTr("read only") : ""].filter(t => t).join(" · ") : ""
                 textFormat: Text.PlainText
                 color: Theme.dim
-                font.pixelSize: 12
+                font.pixelSize: Theme.px(12)
             }
         }
         Row {
@@ -250,12 +250,12 @@ Window {
             spacing: 2
             GlyphButton { glyph: "refresh"; label: qsTr("Read the disks again"); spinning: link.busy; enabled: link.busy || window.idle; onClicked: window.refresh() }
             GlyphButton { glyph: "table-rows"; label: qsTr("New partition table"); enabled: window.idle && window.device !== null && !window.device.readonly; onClicked: tables.show() }
-            GlyphButton { glyph: "info"; label: qsTr("Information"); active: window.panelWidth > 0; enabled: window.width >= 960; onClicked: window.inspect = !window.inspect }
+            GlyphButton { glyph: "info"; label: qsTr("Information"); active: window.panelWidth > 0; enabled: window.width >= Theme.px(960); onClicked: window.inspect = !window.inspect }
         }
         DiskMap {
             id: map
             visible: window.device !== null
-            y: 58
+            y: 18 + Theme.px(40)
             width: parent.width
             app: window
             device: window.device
@@ -273,6 +273,7 @@ Window {
         }
         Pending {
             id: pending
+            most: main.height - map.y - map.height - pill.height - 64 - Theme.px(32) - Theme.px(60) // so that a partition is still seen
             anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
             app: window
             link: link
@@ -283,17 +284,17 @@ Window {
         visible: link.state !== Link.Ready
         x: window.sideWidth + (window.width - window.sideWidth - width) / 2
         anchors.verticalCenter: parent.verticalCenter
-        width: 380
+        width: Math.min(Theme.px(380), window.width - window.sideWidth - 40)
         spacing: 12
         Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
-            width: 64
-            height: 64
+            width: Theme.px(64)
+            height: width
             radius: 22
             color: Qt.alpha(link.state === Link.Waiting ? Theme.accent : Theme.warning, 0.18)
             Glyph {
                 anchors.centerIn: parent
-                size: 32
+                size: Theme.px(32)
                 name: link.state === Link.Waiting ? "hard-drive-outline" : link.state === Link.Refused ? "lock" : "warning"
                 color: link.state === Link.Waiting ? Theme.accent : Theme.warning
             }
@@ -305,7 +306,7 @@ Window {
             text: ({ [Link.Waiting]: link.hello.event ? qsTr("Reading the disks") : qsTr("Waiting for your password"), [Link.Missing]: qsTr("The engine is not installed"),
                 [Link.Refused]: qsTr("Not authorized"), [Link.Gone]: qsTr("The engine stopped") })[link.state] ?? ""
             color: Theme.text
-            font.pixelSize: 18
+            font.pixelSize: Theme.px(18)
             font.weight: Font.DemiBold
         }
         Text {
@@ -318,7 +319,7 @@ Window {
                 [Link.Gone]: link.failure })[link.state] ?? ""
             textFormat: Text.PlainText
             color: Theme.dim
-            font.pixelSize: 13
+            font.pixelSize: Theme.px(13)
             maximumLineCount: 10
             elide: Text.ElideRight
         }
@@ -334,7 +335,7 @@ Window {
     // Under the disks nothing works while the engine reads them
     MouseArea {
         visible: link.busy && link.state === Link.Ready && !window.sheetOpen
-        anchors { fill: main; topMargin: 50 }
+        anchors { fill: main; topMargin: 10 + Theme.px(40) }
         hoverEnabled: true
         cursorShape: Qt.BusyCursor
         acceptedButtons: Qt.AllButtons
@@ -344,13 +345,13 @@ Window {
             anchors.horizontalCenter: parent.horizontalCenter
             y: pill.y - parent.anchors.topMargin - height - 10
             width: busyText.implicitWidth + 28
-            height: 30
-            radius: 15
+            height: Theme.px(30)
+            radius: height / 2
             color: Theme.dark ? "#0b0b0d" : "#1d1d20"
-            Text { id: busyText; anchors.centerIn: parent; text: Disks.plain(link.busyText); color: "#f5f5f7"; font.pixelSize: 12 }
+            Text { id: busyText; anchors.centerIn: parent; text: Disks.plain(link.busyText); color: "#f5f5f7"; font.pixelSize: Theme.px(12) }
         }
     }
-    WindowButtons { x: 18; y: 17.5; window: window }
+    WindowButtons { x: 18; y: 2.5 + Theme.px(15); window: window }
 
     SupportSheet { id: support; link: link }
     AboutSheet { id: about; link: link }
